@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.mplconfig/
+.DS_Store
+Thumbs.db
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+cover.local.tex
+*.zip
+/课题仿真/results/20??????-*/

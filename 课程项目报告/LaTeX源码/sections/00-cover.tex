@@ -1,0 +1,67 @@
+% !TeX root = ../main.tex
+% =====================================================================
+%  封面与基本信息（本页不计入正文编号）
+%  带 * 的是占位示例，请替换为你自己的信息
+% =====================================================================
+\thispagestyle{empty}
+
+\vspace*{0.4cm}
+
+\begin{center}
+  {\zihao{2}\heiti \ReportTitle\par}
+  \vspace{0.8em}
+  \ifdefempty{\ReportSubtitle}{}{\zihao{4}\heiti \ReportSubtitle\par}
+\end{center}
+
+\vspace{1.2em}
+
+\section*{基本信息}
+
+\noindent
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{0.23\textwidth}|X|}
+  \hline
+  \formrow 项目题目 & \ReportSubtitle \\
+  \hline
+  \formrow 小组编号 & \quad 04 班 \quad 23 组 \\
+  \hline
+  \formrow 专业方向 & 电子信息（专业学位）\\
+  \hline
+  \formrow 指导教师 & 李铁香 \\
+  \hline
+  \formrow 提交日期 & \ReportDate \\
+  \hline
+\end{tabularx}
+
+\vspace{1em}
+\noindent{\heiti 小组成员：}
+\vspace{0.5em}
+
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\noindent
+\begin{tabularx}{\textwidth}{|
+  >{\centering\arraybackslash}p{0.11\textwidth}|
+  >{\centering\arraybackslash}p{0.14\textwidth}|
+  >{\centering\arraybackslash}p{0.26\textwidth}|
+  >{\centering\arraybackslash}p{0.20\textwidth}|X|}
+  \hline
+  \formrow[0.95cm]\heiti 姓名 & \heiti 学号 & \heiti 学院 & \heiti 专业/研究方向 & \centering\arraybackslash\heiti 主要分工 \\
+  \hline
+  \formrow[0.85cm] 徐世憧 & 261085 & 信息科学与工程学院 & 电子信息 & \\
+  \hline
+  \formrow[0.85cm] 崔威 & 261155 & 信息科学与工程学院 & 电子信息 & \\
+  \hline
+  \formrow[0.85cm] 薛子巍 & 261141 & 信息科学与工程学院 & 电子信息 & \\
+  \hline
+  \formrow[0.85cm] & & & & \\
+  \hline
+  \formrow[0.85cm] & & & & \\
+  \hline
+  \formrow[0.85cm] & & & & \\
+  \hline
+  \formrow[0.85cm] & & & & \\
+  \hline
+\end{tabularx}
+\endgroup
+
+\vfill 

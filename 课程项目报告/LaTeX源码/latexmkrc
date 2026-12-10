@@ -1,0 +1,6 @@
+# 使用 XeLaTeX 编译，并自动调用 BibTeX
+$pdf_mode = 5;                    # 5 = xelatex
+$xelatex = 'xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error %O %S';
+$bibtex_use = 2;                  # 需要时自动运行 bibtex
+$max_repeat = 5;
+$clean_ext = 'synctex.gz bbl blg fdb_latexmk fls run.xml';

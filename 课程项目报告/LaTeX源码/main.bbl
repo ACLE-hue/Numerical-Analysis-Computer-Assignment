@@ -1,0 +1,32 @@
+\begin{thebibliography}{3}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{#1}
+\expandafter\ifx\csname urlstyle\endcsname\relax\else
+  \urlstyle{same}\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\doi{\begingroup \urlstyle{same}\Url}
+  \def\cstr{\begingroup \urlstyle{same}\Url}
+\else
+  \def\doi#1{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+  \def\cstr#1{\href{https://cstr.cn/#1}{\nolinkurl{#1}}}
+\fi
+
+\bibitem[Wu et~al.(2022)Wu and Xu]{wu2022}
+Wu Qisong，Xu Youhai.
+\newblock A nonlinear data-driven towed array shape estimation method using passive underwater acoustic data\allowbreak[J/OL].
+\newblock Remote Sensing，2022，14\allowbreak （2）：304.
+\newblock DOI:\doi{10.3390/rs14020304}.
+
+\bibitem[Zhu et~al.(2021)Zhu，Fang，Wu，An，Luo，and Cao]{zhu2021}
+Zhu Chuanqi，Fang Shiliang，Wu Qisong，et~al.
+\newblock A time-frequency joint time-delay difference estimation method for signal enhancement in the distorted towed hydrophone array\allowbreak[J/OL].
+\newblock Remote Sensing，2021，13\allowbreak （22）：4586.
+\newblock DOI:\doi{10.3390/rs13224586}.
+
+\bibitem[Wu et~al.(2021)Wu，Zhang，Lai，Xu，Yao，and Tao]{wu2021}
+Wu Qisong，Zhang Hao，Lai Zhichao，et~al.
+\newblock An enhanced data-driven array shape estimation method using passive underwater acoustic data\allowbreak[J/OL].
+\newblock Remote Sensing，2021，13\allowbreak （9）：1773.
+\newblock DOI:\doi{10.3390/rs13091773}.
+
+\end{thebibliography}

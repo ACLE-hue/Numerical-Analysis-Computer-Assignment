@@ -1,0 +1,98 @@
+% !TeX root = ../main.tex
+% =====================================================================
+%  二、数学模型的建立
+% =====================================================================
+\section{数学模型的建立}
+\label{sec:model}
+
+\subsection{模型建立过程}
+\label{sec:model-build}
+
+\subsubsection{等长阵段、传播与参考条件}
+仿真把阵列放在一个平面内，每次试验中阵形保持固定。声速 $c$ 取常数，声源足够远，使用远场平面波模型。因此各阵元处的来声方向可看作相同，并假定这个方向已知。
+
+阵元从 0 到 $M-1$ 编号，相邻阵元之间的实际距离固定为 $d$。未畸变时，第 $m$ 个阵元的坐标为 $\bm r_m^{(0)}=(md,0)^{\mathsf T}$。弯曲时，从第 0 个阵元出发，沿第 $j$ 段的方向走相同的距离 $d$，得到下一个阵元的位置。第 $j$ 段与正 $x$ 轴的夹角记为 $\alpha_j$，其中 $j=0,\ldots,M-2$。
+\begin{align}
+\alpha_j &= \beta\cos\bigl[\pi(j+1/2)/(M-1)\bigr],\\
+\bm r_0 &= (0,0)^{\mathsf T}, \qquad
+\bm r_{j+1} = \bm r_j+d(\cos\alpha_j,\sin\alpha_j)^{\mathsf T}
+\label{eq:geometry}
+\end{align}
+参数 $\beta$ 控制各段方向角的变化幅度，代入三角函数时用弧度。首尾阵元的 $y$ 坐标均为零，中间阵元离 $x$ 轴最远的距离称为弓高 $B=\max_m y_m$。基准取 $\beta=12^\circ$，得到 $B=\BaseBow{}$ m。$\beta=0$ 时各段沿同一方向排列，得到直阵。
+
+图 \ref{fig:array-geometry} 将基准弯阵与名义直阵画在同一坐标系中。两个阵形都从第 0 个阵元出发，弯曲后各段朝向发生变化，改变了其余阵元的位置。
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/geometry.pdf}
+\caption{线列阵几何对照。圆点为阵元，灰色虚线为名义直阵，蓝色实线为基准弯阵。横纵坐标采用相同比例。}
+\label{fig:array-geometry}
+\end{figure}
+
+阵元位置不同，声音到达的时间也不同。以第 0 个阵元为参考，把其他阵元的相对位置投影到声源方向，再用声速把距离差换成到达时间差。声源方位 $\theta$ 从正 $x$ 轴量起，$\bm q=(\cos\theta,\sin\theta)^{\mathsf T}$ 是指向声源的单位向量。
+\begin{equation}
+\tau_m=-\frac{(\bm r_m-\bm r_0)^{\mathsf T}\bm q}{c},\quad
+\tau_m^{(0)}=-\frac{md\cos\theta}{c},\quad
+\eta_m=\tau_m-\tau_m^{(0)},\qquad \eta_0=0 .
+\end{equation}
+沿 $\bm q$ 方向的位置越靠前，收到信号越早，因此投影项前取负号。$\tau_m$ 和 $\tau_m^{(0)}$ 分别是在实际阵形和假定直阵下，相对于第 0 个阵元的到达时间差。按直阵时延补偿后，剩下的差值 $\eta_m$ 就是待估计的残余时延。参考阵元的残余时延为零。
+
+\subsubsection{多线谱快拍与相邻差分}
+先考虑声音只沿一条路径到达阵列的情形，把这条路径称为主路径。用复数记录每条线谱的幅度和相位，全阵在这些频率上的一次观测称为一个快拍。在第 $\ell$ 条线谱（频率 $f_\ell$）、第 $k$ 个快拍上，阵元 $m$ 的观测由主路径信号和噪声相加得到。
+\begin{equation}
+z_{m\ell k}=a_{\ell k}\exp(-\jj2\pi f_\ell\tau_m)+n_{m\ell k}.
+\end{equation}
+频率为 $f_\ell$ 的信号每秒转过 $f_\ell$ 圈，晚到 $\tau_m$ 秒会使相位落后 $2\pi f_\ell\tau_m$，因此指数项带负号。源信号 $a_{\ell k}$ 的幅度为 1，初相位均匀随机。同一频率、同一快拍下，各阵元接收的是同一个源信号。噪声 $n_{m\ell k}$ 服从零均值圆对称复高斯分布，在各阵元、频率和快拍间独立。输入信噪比 $\mathrm{SNR}_\ell$ 以 dB 表示，按单个阵元和单条线谱设置，对应噪声功率 $\sigma_\ell^2=10^{-\mathrm{SNR}_\ell/10}$。
+
+先按直阵时延把相位转回去，得到 $g_{m\ell k}=z_{m\ell k}\exp(+\jj2\pi f_\ell\tau_m^{(0)})$。主路径中由阵形弯曲造成的相位差仍留在观测里。为提取这个差值，把第 $m+1$ 个阵元的观测乘以第 $m$ 个阵元观测的共轭。取共轭会改变相位的符号，因此相乘相当于两者相位相减。对 $K$ 个快拍的乘积取平均，再读出相位 $\phi_{m\ell}$。
+\begin{equation}
+\phi_{m\ell}=\operatorname{Arg}\!\left(\frac1K\sum_{k=1}^{K}
+g_{m+1,\ell k}g_{m\ell k}^{*}\right),\qquad
+b_{m\ell}=-\frac{f_{\rm ref}}{f_\ell}\phi_{m\ell}.
+\end{equation}
+式中的 $\operatorname{Arg}$ 取复数的主值相位。在无噪声、单路径的情形下，共有的源相位在乘积中抵消。如果理论相位差的绝对值小于 $\pi$，读出的相位就是 $\phi_{m\ell}=-2\pi f_\ell(\eta_{m+1}-\eta_m)$。用参考频率 $f_{\rm ref}$ 将残余时延写成无量纲量 $u_m=2\pi f_{\rm ref}\eta_m$，式中的 $b_{m\ell}$ 就可作为 $u_{m+1}-u_m$ 的观测值。后续用各频率上的这些差值估计各阵元的残余时延。相邻差分共用阵元，误差可能相关。仿真还记录观测相位与单路径理论相位相差超过半圈的比例。
+
+水面或海底的反射可能让同一声源的声音沿另一条路径到达阵列。为考察这种影响，多途试验在观测中加入第二路信号。两路信号共用 $a_{\ell k}$，第二路有自己的来向、附加时延和相对幅度。试验仍采用按单路径推导的校正方法，观察第二路信号会怎样影响估计与补偿效果。
+
+\subsubsection{由时延估计到相位补偿}
+\label{sec:delay-compensation}
+求得 $\widehat u_m$ 后，先除以 $2\pi f_{\rm ref}$，把它换回以秒为单位的残余时延 $\widehat\eta_m$。假设某阵元在名义补偿后还晚到 1 ms，100 Hz 的信号一圈需要 10 ms，因此这部分时延让相位落后十分之一圈，即 $36^\circ$。校正时就把该频率的相位向前转 $36^\circ$。同一时延在不同频率上对应的转角不同，所以每条线谱都用自己的频率 $f_\ell$ 计算补偿角。
+
+具体做法是在名义补偿后的 $g_{m\ell k}$ 上再乘 $\exp(+\jj2\pi f_\ell\widehat\eta_m)$。也可以把两次补偿合在一起，用总时延 $\widehat\tau_m=\tau_m^{(0)}+\widehat\eta_m$ 一次转回，再将各阵元等权平均，得到该线谱在当前快拍的阵列输出
+\begin{equation}
+y_{\ell k}=\frac1M\sum_{m=0}^{M-1}
+z_{m\ell k}\exp(+\jj2\pi f_\ell\widehat\tau_m).
+\label{eq:array-compensation}
+\end{equation}
+补偿后，主路径剩余的相位误差是 $2\pi f_\ell(\widehat\eta_m-\eta_m)$。估计准确时，各阵元上的主信号都恢复到同一相位，取平均后仍保留源信号的幅度。各阵元上相互独立的噪声在平均后功率减小。估计有误时，各阵元仍可能互相抵消。仿真用 $\widehat\eta_m=0$ 表示只做名义补偿，另用 $\widehat\eta_m=\eta_m$ 给出主路径完全对齐时的对照。
+
+\subsection{变量、参数与数据}
+表 \ref{tab:parameters} 列出了基准参数及各项试验的取值。考察噪声、阵形弯曲、快拍数和多途影响时，每项试验只改变对应的因素，其他条件沿用基准。
+\begin{table}[H]
+\centering
+\caption{仿真参数与试验取值。参数按计划书设置，运行配置见 \code{plan.json}。}
+\label{tab:parameters}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+符号 & 含义 & 基准值和试验取值 \\
+\midrule
+$M,d$ & 阵元数与实际段长 & 32 个、1.6 m，名义孔径 49.6 m \\
+$c,\theta$ & 声速与主路径方位 & $1500\,\mathrm{m/s}$、$60^\circ$ \\
+$\beta$ & 切线角幅度 & 基准 $12^\circ$，试验取 $0^\circ,6^\circ,12^\circ,20^\circ$ \\
+$f_\ell, f_{\rm ref}$ & 线谱频率与参考频率 & 线谱为 100、150、220 Hz，参考频率为 200 Hz \\
+$\mathrm{SNR}_\ell$ & 输入信噪比 & 基准 0 dB，试验取 $-10,-5,0,5,10$ dB \\
+$K,K_{\rm eval}$ & 估计与评价快拍数 & 估计基准为 50，试验取 10、50、200，评价固定为 200 \\
+$\gamma$ & 第二路径相对幅度 & 多途试验取 0、0.2、0.5，方位为 $120^\circ$，附加时延为 3 ms \\
+\bottomrule
+\end{tabularx}
+\end{table}
+在最高频率 220 Hz 下，阵段仍短于半波长，主路径到达相邻阵元时的传播相位差小于半圈。补偿后的残余相位差另由 E1 核验。观测数据按阵元、线谱和快拍排列。程序以秒计算时延，报告以微秒表示时延误差。
+
+\subsection{实际问题中的计算目标}
+\textbf{时延 RMSE} 衡量时延估得有多准。每个场景先对各阵元的时延误差平方取平均，再开方得到均方根误差（RMSE）。试验表中的数值是各场景 RMSE 的平均值。
+
+\textbf{相干损失} 衡量相位没对齐造成的主路径功率损失。对第 $\ell$ 条线谱，先按式 \eqref{eq:array-compensation} 对主路径补偿并叠加，再把得到的功率除以完全对齐时的功率，记为 $\rho_\ell$。相干损失为 $-10\log_{10}\rho_\ell$。完全对齐时 $\rho_\ell=1$，损失为 0 dB。各阵元抵消得越多，损失越大。
+
+\textbf{输出信干噪比（SINR）} 衡量补偿后主信号相对于干扰有多强。对独立的评价快拍，仿真可以分别取出主路径和干扰，干扰包括噪声和第二路径。对两者施加同样的补偿和阵元平均，再用主路径的平均功率除以干扰的平均功率。相干损失和输出 SINR 都先在各线谱上换算为 dB，再对线谱取平均。
+
+每个场景以直阵补偿为参照，算出相干损失的减少量和输出 SINR 的增益。两项差值的 95\% 成对区间都高于零时，支持校正。SINR 增益区间低于零时保留直阵补偿，其余情形结合两个区间判断。
+\FloatBarrier

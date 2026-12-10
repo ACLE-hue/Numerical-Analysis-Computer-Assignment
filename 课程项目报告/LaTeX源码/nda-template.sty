@@ -1,0 +1,345 @@
+﻿%% =====================================================================
+%%  nda-template.sty
+%%  《数值分析》课程报告 —— 排版样式文件（v1.0）
+%%
+%%  说明：本文件只负责“格式”，不要在这里写正文。
+%%        正文请写在各章节文件（sections/*.tex）中。
+%%        编译方式：XeLaTeX + BibTeX + XeLaTeX ×2
+%% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{nda-template}[2026/10/20 v1.0 Numerical Analysis report style]
+
+%% ---------------------------------------------------------------------
+%% 1. 文档信息（若 main.tex 中已定义，则以下默认值自动失效）
+%% ---------------------------------------------------------------------
+\providecommand{\ReportTitle}{《数值分析》课程项目报告}
+\providecommand{\ReportSubtitle}{}
+\providecommand{\ReportHeader}{《数值分析》课程项目报告}
+\providecommand{\ReportAuthor}{}
+\providecommand{\ReportDate}{\today}
+
+%% ---------------------------------------------------------------------
+%% 2. 基础宏包
+%% ---------------------------------------------------------------------
+\RequirePackage{etoolbox}
+\RequirePackage{enumitem}
+\RequirePackage{geometry}
+\RequirePackage{xcolor}
+
+%% 数学
+\RequirePackage{amsmath,amssymb,amsthm,mathtools}
+\RequirePackage{bm}
+
+%% 图表
+\RequirePackage{array,tabularx,booktabs,multirow,makecell}
+\RequirePackage{graphicx,float}
+\RequirePackage{caption}
+\RequirePackage{subcaption}
+
+%% 代码与算法
+\RequirePackage{listings}
+\RequirePackage[ruled,vlined,linesnumbered]{algorithm2e}
+\DontPrintSemicolon
+
+%% 参考文献（GB/T 7714-2015，数字顺序编码制）
+\RequirePackage[numbers]{gbt7714}
+
+%% 页眉页脚
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+
+%% 超链接（应最后加载）
+\RequirePackage[hidelinks,bookmarksnumbered=true,bookmarksopen=true]{hyperref}
+
+%% ---------------------------------------------------------------------
+%% 3. 页面与正文格式
+%% ---------------------------------------------------------------------
+\geometry{
+  top=2.54cm,
+  bottom=2.54cm,
+  left=2.80cm,
+  right=2.80cm
+}
+
+% 正文：宋体小四（由 ctexart 的 zihao=-4 控制），首行缩进 2 字符
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\linespread{1.45}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.2}
+\setlist{nosep,leftmargin=2em}
+
+%% ---------------------------------------------------------------------
+%% 4. 标题格式
+%%    一级：一、二、……  小三号黑体
+%%    二级：（一）（二）…… 四号黑体
+%%    三级：1. 2. ……     小四号黑体
+%% ---------------------------------------------------------------------
+\ctexset{
+  section={
+    name={,、},
+    number={\chinese{section}},
+    format=\raggedright\zihao{-3}\heiti,
+    aftername=\quad,
+    beforeskip=1.1em,
+    afterskip=0.7em
+  },
+  subsection={
+    name={（,）},
+    number={\chinese{subsection}},
+    format=\raggedright\zihao{4}\heiti,
+    aftername=\quad,
+    beforeskip=0.9em,
+    afterskip=0.5em
+  },
+  subsubsection={
+    name={,.},
+    number={\arabic{subsubsection}},
+    format=\raggedright\zihao{-4}\heiti,
+    aftername=\quad,
+    beforeskip=0.7em,
+    afterskip=0.4em
+  }
+}
+
+% 由于一级标题采用“一、”编号，公式/图/表的编号统一改用阿拉伯数字（如 1.1），
+% 并在每一节重新计数
+\counterwithin*{equation}{section}
+\counterwithin*{figure}{section}
+\counterwithin*{table}{section}
+\renewcommand{\theequation}{\arabic{section}.\arabic{equation}}
+\renewcommand{\thefigure}{\arabic{section}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{section}.\arabic{table}}
+
+%% ---------------------------------------------------------------------
+%% 5. 目录格式
+%%    一级标题：深色点阵引导线；二级及以下：浅色点阵引导线
+%% ---------------------------------------------------------------------
+\definecolor{tocdot1}{gray}{0.2}   % 一级标题引导线颜色（深）
+\definecolor{tocdot2}{gray}{0.6}   % 次级标题引导线颜色（浅）
+
+% 可指定颜色的点阵引导线
+\newcommand{\tocdotfill}[1]{%
+  {\color{#1}\leaders\hbox{$\m@th\mkern \@dotsep mu\hbox{.}\mkern \@dotsep mu$}\hfill}}
+
+% 一级标题条目：沿用 ctex 的加粗与间距，把空白改为深色点阵线
+\renewcommand{\l@section}[2]{%
+  \ifnum \c@tocdepth >\z@
+    \addpenalty\@secpenalty
+    \addvspace{1.0em \@plus\p@}%
+    \setlength\@tempdima{1.5em}%
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth \parfillskip -\@pnumwidth
+      \leavevmode \bfseries
+      \advance\leftskip \@tempdima \hskip -\leftskip
+      #1\nobreak
+      \tocdotfill{tocdot1}%
+      \nobreak
+      \hb@xt@\@pnumwidth{\hss #2}%
+    \par\endgroup
+  \fi}
+
+% 二级及以下条目：浅色点阵线
+\def\@dottedtocline#1#2#3#4#5{%
+  \ifnum #1>\c@tocdepth \else
+    \vskip \z@ \@plus.2\p@
+    {\leftskip #2\relax \rightskip \@tocrmarg \parfillskip -\rightskip
+     \parindent #2\relax\@afterindenttrue
+     \interlinepenalty\@M
+     \leavevmode
+     \@tempdima #3\relax
+     \advance\leftskip \@tempdima \null\nobreak\hskip -\leftskip
+     {#4}\nobreak
+     \tocdotfill{tocdot2}%
+     \nobreak
+     \hb@xt@\@pnumwidth{\hfil\normalfont \normalcolor #5}%
+     \par}%
+  \fi}
+
+%% ---------------------------------------------------------------------
+%% 6. 页眉页脚
+%% ---------------------------------------------------------------------
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\heiti\ReportHeader}
+\fancyhead[R]{\small\heiti\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+%% ---------------------------------------------------------------------
+%% 7. 图表标题
+%% ---------------------------------------------------------------------
+\captionsetup{font=small,labelsep=quad}
+\captionsetup[table]{skip=4pt}
+\captionsetup[figure]{skip=6pt}
+
+%% ---------------------------------------------------------------------
+%% 8. 定理类环境（中文样式：黑体标题、无英文句点）
+%% ---------------------------------------------------------------------
+\newtheoremstyle{chinese}%
+  {0.7em}   % 上方间距
+  {0.7em}   % 下方间距
+  {\normalfont}% 正文格式
+  {}        % 首行缩进
+  {\heiti}  % 标题字体
+  {}        % 标题后的标点
+  {0.5em}   % 标题后的间距
+  {\thmname{#1}\thmnumber{ #2}\thmnote{（#3）}}
+
+\theoremstyle{chinese}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\newtheorem{corollary}{推论}
+\newtheorem{proposition}{命题}
+
+\newtheorem{definition}{定义}
+\newtheorem{example}{例}
+\newtheorem{assumption}{假设}
+\newtheorem{algo}{算法}
+
+\newtheorem{remark}{注}
+
+% 证明环境：标题用黑体，正文不倾斜（中文无斜体）
+\renewcommand{\proofname}{证明}
+\renewenvironment{proof}[1][\proofname]{%
+  \par\pushQED{\qed}%
+  \normalfont\topsep6\p@\@plus6\p@\relax
+  \trivlist
+  \item[\hskip\labelsep{\heiti #1}]%
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+
+%% ---------------------------------------------------------------------
+%% 9. 常用数学宏
+%%    例：\vect{x}、\mat{A}、\dv{f}{x}、\pdv[2]{u}{x}、\norm{x}_2
+%% ---------------------------------------------------------------------
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\mat}[1]{\bm{#1}}
+\newcommand{\trans}{^{\mathsf{T}}}
+\newcommand{\inv}{^{-1}}
+
+\newcommand{\dif}{\mathrm{d}}
+\NewDocumentCommand{\dv}{o m m}{%
+  \IfNoValueTF{#1}%
+    {\frac{\dif #2}{\dif #3}}%
+    {\frac{\dif^{#1} #2}{\dif #3^{#1}}}%
+}
+\NewDocumentCommand{\pdv}{o m m}{%
+  \IfNoValueTF{#1}%
+    {\frac{\partial #2}{\partial #3}}%
+    {\frac{\partial^{#1} #2}{\partial #3^{#1}}}%
+}
+
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\newcommand{\inner}[2]{\left\langle #1,\,#2 \right\rangle}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bigO}{\mathcal{O}}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\cond}{cond}
+\DeclareMathOperator{\diag}{diag}
+
+%% ---------------------------------------------------------------------
+%% 10. 代码清单样式
+%%    使用：\begin{lstlisting}[style=pycode, caption={...}, label={lst:...}]
+%% ---------------------------------------------------------------------
+\definecolor{codewin}{RGB}{120,120,120}
+\definecolor{codekw}{RGB}{0,0,160}
+\definecolor{codecm}{RGB}{0,110,0}
+\definecolor{codestr}{RGB}{170,20,20}
+
+\lstdefinestyle{pycode}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm},
+  stringstyle=\color{codestr},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{codewin!60},
+  backgroundcolor=\color{gray!6},
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  showstringspaces=false,
+  tabsize=4,
+  columns=fullflexible,
+  keepspaces=true,
+  captionpos=b,
+  escapeinside={(*@}{@*)},
+  xleftmargin=1.6em,
+  xrightmargin=0.4em,
+  aboveskip=0.6em,
+  belowskip=0.6em
+}
+\lstdefinestyle{ccode}{style=pycode,language=C}
+\lstdefinestyle{matlabcode}{style=pycode,language=Matlab}
+
+\lstset{style=pycode}
+\renewcommand{\lstlistingname}{代码}
+\renewcommand{\lstlistlistingname}{代码目录}
+
+%% 行内代码：\code{x_1 = 2}（保留空格与下划线等特殊字符）
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+%% 引用代码文件（行距紧凑，避免与本模板的 1.45 倍行距叠加）
+%% 用法：\inputcode[caption={...}, label={lst:...}]{code/xxx.py}
+\NewDocumentCommand{\inputcode}{O{} m}{%
+  {\linespread{1.0}\selectfont\lstinputlisting[style=pycode,#1]{#2}}%
+}
+
+%% ---------------------------------------------------------------------
+%% 11. 算法标题
+%% ---------------------------------------------------------------------
+\SetAlgorithmName{算法}{算法}{算法目录}
+\SetKwInput{KwIn}{输入}
+\SetKwInput{KwOut}{输出}
+\SetKwInput{KwData}{数据}
+\SetKwInput{KwResult}{结果}
+\SetKwComment{Comment}{// }{}
+
+%% ---------------------------------------------------------------------
+%% 12. 其他
+%% ---------------------------------------------------------------------
+\renewcommand{\contentsname}{目\quad 录}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+
+%% 封面表格中的可填写空行：\formrow 或 \formrow[0.9cm]
+\newcommand{\formrow}[1][1.05cm]{\rule{0pt}{#1}}
+
+%% 写作提示（定稿前请删除所有 \hint{...}）
+\newcommand{\hint}[1]{%
+  \par\noindent
+  {\zihao{5}\color{gray!85!black}【写作提示】#1}%
+  \par\vspace{0.3em}%
+}
+
+%% 封面与 PDF 元信息
+\AtBeginDocument{%
+  \hypersetup{%
+    pdftitle={\ReportTitle},%
+    pdfauthor={\ReportAuthor},%
+    pdfsubject={《数值分析》课程项目报告}%
+  }%
+}
+
+\endinput

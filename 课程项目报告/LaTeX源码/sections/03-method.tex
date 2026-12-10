@@ -1,0 +1,163 @@
+% !TeX root = ../main.tex
+% =====================================================================
+%  三、数值方法与计算结果
+% =====================================================================
+\section{数值方法与计算结果}
+\label{sec:method}
+
+\subsection{所采用的数值方法}
+\label{sec:method-algo}
+若每对相邻阵元的时延差都已知，从参考阵元的零时延开始逐段累加，就能求出各阵元的残余时延。实际仿真中，每对阵元在三个频率上各给出一个带噪读数。32 个阵元共有 31 个未知量和 93 条差分观测，因此用最小二乘找一组尽量符合所有读数的时延。
+
+以无量纲时延表示未知量，记 $\bm v=(u_1,\ldots,u_{M-1})^{\mathsf T}$，用 $\bm u=P\bm v$ 表示在开头补上参考值 $u_0=0$。矩阵 $D_1$ 用 $(-1,1)$ 计算相邻两项之差。把 $L$ 个频率对应的 $D_1P$ 和观测 $b_{m\ell}$ 分别排在一起，再除以 $\sqrt{L(M-1)}$，得到 $A$ 和 $\bm b$。矩阵 $D_2$ 用 $(1,-2,1)$ 计算前后两段差值的变化。令 $R=D_2P/\sqrt{M-2}$，求解
+\begin{equation}
+\widehat{\bm v}=\arg\min_{\bm v}\{\|W^{1/2}(A\bm v-\bm b)\|_2^2
++\lambda\|R\bm v\|_2^2\}.
+\label{eq:objective}
+\end{equation}
+目标函数第一项衡量算出的时延差离观测有多远。各频率同等看待时取 $W=I$。相位换算成时延时要除以频率，因此同样大小的相位误差在高频上对应更小的时延误差。假定相位误差方差近似相同，差分误差方差按 $f_\ell^{-2}$ 缩小，于是用 $w_\ell=(f_\ell/f_{\rm ref})^2$ 给高频观测更大的权重。
+
+第二项衡量时延沿阵列变化得有多急。前后两段的时延差相同时，二阶差分为零。增大 $\lambda$ 会压低阵元间的突变，既能减轻噪声造成的起伏，也可能削弱真实的变化。$\lambda=0$ 时只拟合观测。按是否加权和平滑，得到普通最小二乘（LS）、加平滑的 REG、频率加权最小二乘（F-WLS）以及同时加权和平滑的 F-REG。
+
+求解时，把两个误差项上下接起来，写成 $\|C\bm v-\bm h\|_2^2$，其中 $C=[W^{1/2}A;\sqrt{\lambda}R]$、$\bm h=[W^{1/2}\bm b;\bm 0]$。约化 QR 分解 $C=QT$ 把最小二乘问题化成三角方程 $T\widehat{\bm v}=Q^{\mathsf T}\bm h$，从最后一个未知量开始回代即可。用 SVD 和正规方程 $C^{\mathsf T}C\widehat{\bm v}=C^{\mathsf T}\bm h$ 求同一个问题，可以核对解是否一致。满秩时 $\kappa_2(C^{\mathsf T}C)=\kappa_2(C)^2$，形成正规方程后对数值误差更敏感，因此主计算用 QR。权重和 $\lambda$ 固定时，矩阵分解可以在多次试验间复用。
+
+\subsection{计算实现}
+程序把场景生成、相位差提取、时延求解、选参数、评价和绘图分开。正式运行使用 Python \RunPython、NumPy \RunNumpy{} 和 Matplotlib \RunMatplotlib{}，主随机种子为 \MasterSeed{}。运行清单记录了配置、代码和数据摘要。
+
+先用单路径基准的 100 组独立数据选参数。REG 和 F-REG 分别从 $[10^{-4},10^2]$ 的 49 个对数间隔候选值中，挑选平均相干损失最小的一个。另记下按时延 RMSE 选出的参数供对照。25 个值的粗网格用同一批校准数据。选完参数后固定下来，在 12 个带噪条件中各测试 500 次，几种条件变化共用同一批基准测试。
+
+每次测试中，各方法用同一批快拍估计残余时延。把估计值固定下来，按式 \eqref{eq:array-compensation} 补偿另一批独立快拍，再对阵元取平均。这样可以检验估出的时延能否对齐同一阵形下新收到的信号。各方法共用估计和评价数据，便于比较同一场景中仅由方法带来的差别。
+
+比较两种方法时，先在相同场景里算它们的差值。每次从 500 个差值中有放回地抽取 500 个并算出均值，重复 10\,000 次，用这些均值的中间 95\% 给出对应条件的区间。这就是成对 bootstrap。基准比较 F-REG 比直阵补偿的输出 SINR 高多少，以及比 F-WLS 的时延 RMSE 低多少。图中误差棒也按同一场景的差值计算。
+
+\subsection{数值试验与结果验证}
+\subsubsection{E1 解析交叉验证}
+先用两个可手算的例子检查位置、时延与相位之间的换算。直阵的实际位置与名义位置重合，残余时延应全部为零。三阵元折线的两段角为 $30^\circ$ 和 $-30^\circ$，三个坐标为 $(0,0)$、$(\sqrt{3}d/2,d/2)$、$(\sqrt{3}d,0)$。代入基准声速、方位和段长，残余时延约为 $(0,-390.427,142.906)\us$。把相邻两项相减，再乘 $-2\pi f_\ell$，得到 220 Hz 上的两个相位差约为 $(0.539688,-0.737227)$ rad。
+
+把手算值换成无量纲时延再与程序比较。直阵和折线的最大误差分别为 $\EOneStraight$ 和 $\EOneError$，均小于预定的 $10^{-8}$。带噪时，把每对阵元在各频率上的差分取平均，再从第 0 项开始逐个累加，也能得到 $\lambda=0$ 的解。LS 用等权平均，F-WLS 用加权平均，两种方法与矩阵解的最大无量纲差分别为 $\EOneLS$ 和 $\EOneFW$。12 个条件下，单路径理论残余相位的绝对值最大为 \MaxPhase{} rad。
+
+\subsubsection{E3 网格细化、分解与扰动}
+图 \ref{fig:e3} 的两幅图分别回答哪个参数能让信号对得最齐，以及哪个参数能让时延估得最准。RMSE 直接统计时延误差，相干损失还取决于各误差换成相位后怎样叠加，因此两幅图的最低点对应不同的 $\lambda$。正式参数按相干损失选，对应本作业的叠加目标。表 \ref{tab:grid} 显示，REG 和 F-REG 在 25 点和 49 点网格上各自选到了相同的 $\lambda$。用选出的参数跑同一批基准测试，两种网格的平均损失差为 0 dB，满足预设的 0.1 dB 判据。
+\begin{table}[htbp]
+\centering
+\caption{不同候选网格和指标选出的 $\lambda$，以及粗细网格在基准测试中的损失差。}
+\label{tab:grid}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+方法 & 25 点损失目标 & 49 点损失目标 & 49 点 RMSE 目标 & 测试差（dB） \\
+\midrule
+\CalibrationRows
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/e3.pdf}
+\caption{E3 两种校准目标。曲线为 100 组独立校准场景的平均值，圆圈标记 49 点网格在各目标上的最小值。}
+\label{fig:e3}
+\end{figure}
+
+表 \ref{tab:solver} 把同一组数据交给三种求解方法。用 SVD 解作参照，相对差分母为 $\max(1,\|\widehat{\bm v}_{\mathrm{SVD}}\|_2)$。增广矩阵的秩等于未知量个数，QR 与 SVD 解的相对差最大为 $\MaxQRSVD$，小于 $10^{-10}$。条件数越大，求解越容易受小误差影响。表中正规方程的条件数约为增广矩阵条件数的平方，得到的解与 SVD 的差也更大。就这组试验而言，观测误差对估计结果的影响远大于浮点求解差异。
+\begin{table}[htbp]
+\centering
+\caption{基准代表性系统的条件数与相对解差。}
+\label{tab:solver}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+方法 & 秩 & $\kappa_2(C)$ & $\kappa_2(C^{\mathsf T}C)$ & QR--SVD & 正规方程--SVD \\
+\midrule
+\SolverRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+再看看输入中的小误差会对结果产生多大影响。固定权重和 $\lambda$，给观测 $\bm b$ 加入大小相同、方向不同的小改动。选一个随机方向，再选理论上最容易放大误差的方向，也就是首右奇异向量的方向。$Q_{\rm data}$ 是 $Q$ 中与观测数据有关的行，解的变化为 $\delta\bm v=G_\lambda\delta\bm b$，其中
+\begin{equation}
+G_\lambda=T^{-1}Q_{\rm data}^{\mathsf T}W^{1/2},\qquad
+\|\delta\bm v\|_2\le \|G_\lambda\|_2\,\|\delta\bm b\|_2 .
+\end{equation}
+表 \ref{tab:perturb} 把实际变化和理论上限相比。选取的随机方向只达到上限的约 5\% 至 6\%，而最容易放大误差的方向接近上限。这说明输入误差即使一样大，方向不同也会让解产生不同程度的变化。
+\begin{table}[htbp]
+\centering
+\caption{给观测加入小误差后的结果。最后两列分别表示解的实际变化达到理论上限的多少。}
+\label{tab:perturb}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+方法 & $\|G_\lambda\|_2$ & $\|\delta\bm b\|_2$ & 随机方向 & 首右奇异方向 \\
+\midrule
+\PerturbationRows
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{计算结果及其实际解释}
+\subsubsection{E2 基准增强与低信噪比}
+先看表 \ref{tab:base} 的基准结果。用 F-REG 校正后，主路径信号对得更齐，相干损失从 \BaseNominalLoss{} dB 降至 \BaseFREGLoss{} dB。用另一批快拍评价时，输出 SINR 比直阵补偿高 \MainSINR{} dB，95\% 区间为 \MainSINRCI{} dB。再看时延本身，F-REG 的平均误差为 \BaseFREG{} $\mu\mathrm{s}$，比 F-WLS 低 \MainRMSE{} $\mu\mathrm{s}$，区间为 \MainRMSECI{} $\mu\mathrm{s}$。两个区间都支持基准条件下的改善。
+
+\begin{table}[htbp]
+\centering
+\caption{基准比较。$\beta=12^\circ$、0 dB、$K=50$，500 个配对场景。}
+\label{tab:base}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+方法 & 时延 RMSE（$\mu$s） & 相干损失（dB） & 输出 SINR（dB） \\
+\midrule
+\BaselineRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+读图 \ref{fig:e2} 时，输出 SINR 增益为零表示和直阵补偿一样。输入信噪比降到 $-10$ dB 时，F-REG 的平均增益为 \LowSNRGain{} dB，落在零线下方。此时约 \LowSNRPhaseRate{}\% 的相位观测与理论值相差超过半圈。受噪声扰动的读数会影响时延估计，由此计算的转角可能让信号错得更多，因此这个条件下保留直阵补偿。
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/e2.pdf}
+\caption{E2 噪声影响。固定 $\beta=12^\circ$、$K=50$，各条件 500 个场景。正值表示比直阵补偿好，蓝色误差棒表示 F-REG 在同一批场景上比较得到的 95\% 区间。}
+\label{fig:e2}
+\end{figure}
+\FloatBarrier
+
+\subsubsection{E4--E6 畸变、估计快拍和相干多途}
+先看阵列弯多少（图 \ref{fig:e4}）。对直阵，名义补偿已经对齐了主信号，从含噪观测中估出的非零时延反而会多转一次。该条件下 F-REG 的输出 SINR 平均变化为 \StraightGain{} dB。阵列弯到 $6^\circ$、$12^\circ$ 和 $20^\circ$ 时，名义补偿留下额外的相位差，估计残余时延可以减小这部分差异。这三个条件都支持校正。
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/e4.pdf}
+\caption{E4 畸变幅度。固定 0 dB、50 个估计快拍，每条件 500 个场景，横轴为阵段切线角幅度。}
+\label{fig:e4}
+\end{figure}
+
+接着改变用来估计时延的快拍数（图 \ref{fig:e5}）。在同一次试验中阵形固定，主路径的相邻相位差在各快拍中相同。平均更多快拍的乘积，有助于减小随机噪声对相位读数的影响。在 10、50 和 200 个估计快拍下都支持校正，快拍较多时，相干损失减少得也更多。评价始终另用 200 个快拍，因此这里改善的是估计所用的信息量。
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/e5.pdf}
+\caption{E5 快拍数。固定 $\beta=12^\circ$、0 dB，评价固定 200 个独立快拍，各条件 500 个场景。}
+\label{fig:e5}
+\end{figure}
+
+最后加入从另一方向传来的同源信号（图 \ref{fig:e6}）。它与主路径一起进入相邻相位的计算，也和主路径使用同一组补偿角。由于来向不同，两条路径在各阵元之间的到达时间差也不同，即使用真值把主路径完全对齐，第二路径叠加后的功率仍会影响输出 SINR。第二路径幅度为主路径一半时，F-REG 的平均输出 SINR 比直阵补偿高 \MultipathGain{} dB。这里的结果对应图中设定的来向和附加时延。
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/e6.pdf}
+\caption{E6 相干多途。第二路径为 $120^\circ$、附加时延 3 ms，横轴为与主路径的幅度比，每条件 500 个场景。}
+\label{fig:e6}
+\end{figure}
+\FloatBarrier
+
+\subsection{模型误差与数值误差分析}
+\begin{table}[H]
+\centering
+\small
+\caption{每个条件下 F-REG 比直阵补偿改善多少，以及成对比较的 95\% 区间。两项收益单位均为 dB。}
+\label{tab:decisions}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+条件 & 损失改善 & 95\% 区间 & SINR 增益 & 95\% 区间 & 选择 \\
+\midrule
+\DecisionRows
+\bottomrule
+\end{tabular}
+\end{table}
+表 \ref{tab:decisions} 汇总 \ConditionCount{} 个条件，其中 \CorrectCount{} 个支持校正，$-10$ dB 和直阵保留名义补偿。E3 用同一组观测对比 QR 和 SVD，解差反映不同算法的舍入影响。E2 和 E5 改变观测质量或数量，检验带噪相位读数怎样影响补偿。E6 加入第二路径，检验按单路径推导的方法面对两路信号时的表现。这几组试验分别对应求解误差、观测误差和模型误差。
+
+本次正式计算的主要数值部分用时 \RunSeconds{} s。这一用时对应本机环境和上述试验规模，并包含复用同一矩阵分解的计算方式。
+\FloatBarrier

@@ -1,0 +1,280 @@
+% !TeX program = xelatex
+\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
+\usepackage{geometry}
+\geometry{top=2.3cm,bottom=2.2cm,left=2.4cm,right=2.4cm}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={畸变拖曳阵时延校正与线谱增强课题文献调研},pdfauthor={},pdfsubject={相关研究与课题定位}}
+\ctexset{
+ section={format=\Large\heiti\raggedright,number=\chinese{section}、,aftername={},beforeskip=1.1em,afterskip=.6em},
+ subsection={format=\normalsize\heiti\raggedright,number=\arabic{section}.\arabic{subsection},aftername=\quad,beforeskip=.8em,afterskip=.4em}
+}
+\linespread{1.2}
+\setlength{\parskip}{.2em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.3}
+\pagestyle{plain}
+\renewcommand{\refname}{六、重点参考文献}
+\setlist[itemize]{leftmargin=2em,itemsep=.2em,topsep=.3em}
+\setlist[enumerate]{leftmargin=2em,itemsep=.2em,topsep=.3em}
+\numberwithin{equation}{section}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert_2}
+\newcommand{\T}{\mathsf{T}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\begin{center}
+{\zihao{2}\heiti 畸变拖曳阵时延校正与线谱增强\par}
+\vspace{.4em}
+{\zihao{3}\heiti 课题文献调研与研究定位\par}
+\vspace{.6em}
+检索截至2026年10月26日
+\end{center}
+
+\section{调研结论}
+
+\textbf{该研究问题及主要方法思想已有直接前作。现有方案适合作为数值分析课程的建模、实现和比较项目，但不足以据此主张新的科研方法。}
+
+已有研究覆盖了多线谱相位提取、相邻阵元时延差估计、时延补偿与信号增强，也已使用最小二乘、缓变约束、鲁棒滤波以及显式平滑先验。最接近当前方案的证据包括2021年的加权鲁棒卡尔曼平滑\cite{r3}、2021年的时频联合时延差估计\cite{r4}，以及2026年8月发表的贝叶斯融合与平滑约束方法\cite{r7}。
+
+需要区分三个层次：
+\begin{enumerate}
+\item \textbf{应用问题已有。} 畸变拖曳阵引起相位失配、进而降低波束形成与线谱增强性能，并非新的问题。
+\item \textbf{关键思想已有。} 以多频相位估计时延，以及利用阵元间缓变结构抑制估计起伏，已有直接证据。
+\item \textbf{完整算法未必相同。} 当前方案在残余时延域施加二阶差分惩罚，不等于某篇前作全部算法的照搬；但改变变量或求解器本身也不能构成充分创新。
+\end{enumerate}
+
+因此，课程项目可以继续实施，并将贡献表述为独立建模、可复现实验、数值稳定性与适用边界分析。若希望发展为科研论文，需要进一步确定具体失效条件、现有基线无法解决的原因及可验证的增量。
+
+\section{重点文献与重合关系}
+
+本次重点核查8项前作，包括6篇期刊论文、1章专著及1项公开专利文献。下表中的重合判断指技术主题和方法结构，不表示完整实现完全一致。
+
+{\small
+\begin{longtable}{@{}p{.8cm}p{2.5cm}p{6.1cm}p{4.8cm}@{}}
+\toprule
+\rowcolor{gray!10}
+编号 & 文献与年份 & 已有工作 & 与当前方案的关系\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{gray!10}
+编号 & 文献与年份 & 已有工作 & 与当前方案的关系\\
+\midrule
+\endhead
+R1 & Dosso与Collison\newline 2001 &
+用传播时间和先验估计进行拖曳阵正则化反演，通过曲率约束降低不合理起伏。&
+说明“拖曳阵反演加入平滑约束”已有较早研究；未知量是阵型，并非当前残余时延。\\
+\addlinespace
+R2 & Zheng等\newline 2020 &
+在抛物线阵形假设下，以弓高为超参数进行SBL阵型与DOA联合估计。&
+说明换成稀疏贝叶斯或抛物线阵形本身也不构成新切入点。\\
+\addlinespace
+R3 & Wu等\newline 2021 &
+多线谱相位观测、异质噪声权重、异常值处理，以及沿阵元缓变的时延差状态模型。&
+最接近平滑时延思想；式(20)--(21)与二阶时延差分平方惩罚有直接数学联系。\\
+\addlinespace
+R4 & Zhu等\newline 2021 &
+使用多线谱相位差的加权最小二乘，并结合HMM与时频信息处理相位模糊和时延差估计。&
+当前“多线谱相位差到时延差”的主链条已有直接前作；应考虑加入WLS基线。\\
+\addlinespace
+R5 & Wu与Xu\newline 2022 &
+直接利用窄带复观测的幅度和相位，以异常值鲁棒粒子滤波估计时延差。&
+“提高低信噪比与异常值鲁棒性”也已有研究；当前取主值相位的方法限制更强。\\
+\addlinespace
+R6 & Fan等\newline 2024 &
+利用窄带相位和时频自聚焦估计高阶时延差，包含分量质量评价及仿真、实验验证。&
+直接覆盖高阶残余时延估计与增强目标；本次仅据作者摘要判断其范围。\\
+\addlinespace
+R7 & Zhu等\newline 2026 &
+从线谱相位估计时延差，结合分段重建、HMM及MAP平滑先验融合阵型估计。&
+是近期最需对照的前作；其式(31)、(34)、(39)已包含显式平滑与二次优化结构。\\
+\addlinespace
+R8 & CN114167394A\newline 2022公开 &
+公开了强线谱检测、线性时延消除、相邻高阶时延梯度估计、积分及迭代补偿的处理链。&
+表明“相位梯度估计后补偿以增强线谱”的流程已有技术公开。\\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{证据深度}
+
+R3核对了原文第8页的式(20)--(21)；R4核对了出版社公开正文的加权最小二乘及算法流程；R5读取了出版社原文的模型和方法说明；R7核对了出版社公开正文中平滑先验、MAP目标和线性化求解段落。R1、R2及R6的判断主要依据出版社或作者摘要，未将其未核对的内部算法细节作为结论依据。R8依据公开说明书中的流程。
+
+R7的出版社版本记录确认其发表于2026年8月19日，早于本次检索截止日期。它的优化对象是阵型坐标与阵段转角，不能直接称为与当前时延域正则化完全相同的方法。
+
+\section{核心平滑正则项是否具有新意}
+
+\subsection{当前方案的数学形式}
+
+当前计划将相位差换算为相邻残余时延观测，在固定参考后求解
+\begin{equation}
+\widehat{\vect{v}}_\lambda
+=\underset{\vect{v}}{\arg\min}\,
+\left\{
+\norm{\mat{A}\vect{v}-\vect{b}}^2
++\lambda\norm{\mat{R}\vect{v}}^2
+\right\},
+\end{equation}
+其中$\mat{R}$来自二阶差分矩阵。其先验含义是让相邻时延差的变化不过大，而非单纯要求时延值小。
+
+\subsection{与2021年高斯状态模型的联系}
+
+Wu等\cite{r3}在原文式(20)--(21)中，将相邻阵元时延差建模为沿阵元索引缓变的状态。采用本报告的简化符号，可写为
+\begin{equation}
+d_{m+1}=d_m+\epsilon_m,\qquad
+\epsilon_m\sim\mathcal{N}(0,q),
+\end{equation}
+其中$d_m=\tau_{m+1}-\tau_m$。因此其内部状态增量满足
+\begin{equation}
+d_{m+1}-d_m
+=\tau_{m+2}-2\tau_{m+1}+\tau_m
+=(\mat{D}_2\vect{\tau})_m.
+\end{equation}
+
+\textbf{以下为本次调研的数学推导，并非原文对两种算法等价性的声明。}
+在固定$q$、保留高斯状态假设时，状态先验的负对数包含
+\begin{equation}
+-\log p(\vect{d}\mid q)
+=
+\frac{1}{2q}\sum_m(d_{m+1}-d_m)^2
++\text{初始状态先验项}
++\text{常数}.
+\end{equation}
+又由于名义直线阵时延$\vect{\tau}^{(0)}$沿阵元索引是线性的，
+\begin{equation}
+\mat{D}_2\vect{\tau}^{(0)}=\vect{0},
+\qquad
+\mat{D}_2\vect{\eta}
+=\mat{D}_2\bigl(\vect{\tau}-\vect{\tau}^{(0)}\bigr)
+=\mat{D}_2\vect{\tau}.
+\end{equation}
+故该高斯状态结构与当前方案的二阶残余时延平滑惩罚属于同一类二次先验结构。
+
+这一联系不意味着两套完整算法完全相等。原文还含鲁棒权重、超参数更新和初始状态处理；当前方案采用归一化后的等权数据项。只有在观测似然、权重、超参数及边界处理相互匹配时，才可进一步讨论完整目标或解的等价性。
+
+\subsection{与阵型平滑约束的联系}
+
+在当前计划的简化几何下，$x_m=md$，横向偏移为$y_m$，从而
+\begin{equation}
+\eta_m=-\frac{\sin\theta}{c}y_m,
+\qquad
+\norm{\mat{D}_2\vect{\eta}}^2
+=\frac{\sin^2\theta}{c^2}
+ \norm{\mat{D}_2\vect{y}}^2.
+\end{equation}
+这说明时延域二阶平滑在该特定模型下与横向坐标的二阶平滑成比例。该结论是本报告由计划模型得到的推导；它不能被推广为任意二维阵型、任意曲率正则化均与当前算法完全等价。
+
+结合R1的曲率约束及R7的阵段角平滑先验，不能再把“将平滑结构加入拖曳阵反演”作为首次提出的核心创新。
+
+\begin{samepage}
+\section{对课程项目的建议}
+
+\subsection{保留题目但调整贡献表述}
+
+建议将项目定位为
+\begin{center}
+\heiti 基于多线谱相位观测的畸变拖曳阵时延校正\\
+与数值稳定性分析
+\end{center}
+课程价值体现在：从水声传播模型得到代数系统，独立实现求解过程，验证精度和稳定性，并用可重复试验解释适用条件。无需把成熟处理方法重新包装为新算法。
+\end{samepage}
+
+建议将项目贡献具体写为：
+\begin{enumerate}
+\item 建立从相位观测到时延校正的统一计算模型，明确参考约束、相位分支和噪声尺度。
+\item 对普通最小二乘、加权最小二乘及二阶平滑正则化进行同数据条件下的数值比较。
+\item 检查QR、SVD与正规方程的误差、条件数及计算代价，并解释“求解准确”与“估计准确”的差别。
+\item 通过改变噪声、快拍数和真实畸变形状，报告平滑先验有效和失效的条件。
+\end{enumerate}
+
+\subsection{建议补充的对照}
+
+\textbf{优先增加WLS基线。} R4已考虑线谱频率和信噪比差异，当前方案仅与等权最小二乘比较容易低估已有方法。权重应来自噪声模型或独立估计，不能用测试真值逐次优化。
+
+\textbf{加入先验失配算例。} 除抛物线弯曲外，增加正弦弯曲或局部曲率变化，观察二阶平滑的偏差。该试验用于检验适用范围，不把某个新仿真形状本身当成科研创新。
+
+\textbf{可选核验高斯平滑与正则化的关系。} 若时间允许，在固定参数和相同边界下比较批处理二次优化与高斯状态平滑的解。完整WORKS、HMM及粒子滤波不必全部复现，以免偏离课程重点。
+
+\section{科研选题空间与检索边界}
+
+现阶段不能把“多线谱联合”“平滑约束”“改用QR或SVD”“增加常规鲁棒损失”单独作为充分创新证据；“改用SBL”亦已有R2等先行工作。
+
+如后续面向科研论文，可把以下内容作为继续核查的问题，而不是已经确认的空白：
+\begin{itemize}
+\item 在相邻相位共享阵元噪声、并存在缺测或坏阵元时，完整相关噪声模型是否比对角加权带来稳定收益？
+\item 在局部弯曲与跨频成组异常同时出现时，如何区分真实结构变化和异常观测，并在独立数据上选择正则化强度？
+\end{itemize}
+这些问题仍须对照近期原文和实测条件，确认现有方法的失效原因、可实现的增量及合适的评价基准，不能据本次检索直接宣称无人研究。
+
+本次采用中英文关键词检索、代表性文献追溯及公开原文关键段落核对。关键词包括拖曳阵、线谱相位、时延差、平滑约束、正则化，以及对应英文的towed array、line-spectrum phase、time-delay difference、smoothness、regularized inversion。与水声时延校正无关的海洋电磁、流体控制和一般谱估计结果未纳入主要证据。
+
+检索结论足以说明主要研究链条与正则化思想已有前作，但本次并非涵盖全部数据库的穷尽检索；部分文献仅核对作者摘要。现有证据也不足以认定当前全部数据项、边界约束与某篇论文逐项相同。本报告未改写现有项目计划书。
+
+\clearpage
+\begin{thebibliography}{R8}
+\small\raggedright
+\bibitem[R1]{r1}
+Dosso S E, Collison N E.
+Regularized Inversion for Towed-Array Shape Estimation.
+In: \textit{Inverse Problems in Underwater Acoustics}.
+Springer, 2001:77--103.
+\href{https://doi.org/10.1007/978-1-4757-3520-8_6}{DOI: 10.1007/978-1-4757-3520-8\_6}.
+
+\bibitem[R2]{r2}
+Zheng Z, Yang T C, Gerstoft P, Pan X.
+Joint towed array shape and direction of arrivals estimation using sparse Bayesian learning during maneuvering.
+\textit{Journal of the Acoustical Society of America},
+2020,147(3):1738--1751.
+\href{https://doi.org/10.1121/10.0000920}{DOI: 10.1121/10.0000920}.
+\href{https://pubmed.ncbi.nlm.nih.gov/32237832/}{作者摘要}.
+
+\bibitem[R3]{r3}
+Wu Q, Zhang H, Lai Z, Xu Y, Yao S, Tao J.
+An Enhanced Data-Driven Array Shape Estimation Method Using Passive Underwater Acoustic Data.
+\textit{Remote Sensing},2021,13(9):1773.
+\href{https://doi.org/10.3390/rs13091773}{DOI: 10.3390/rs13091773}.
+\href{https://pdfs.semanticscholar.org/a23c/aebe65dfd68a77c1d383f834c55d58081f64.pdf}{原文副本}.
+
+\bibitem[R4]{r4}
+Zhu C, Fang S, Wu Q, An L, Luo X, Cao H.
+A Time-Frequency Joint Time-Delay Difference Estimation Method for Signal Enhancement in the Distorted towed Hydrophone Array.
+\textit{Remote Sensing},2021,13(22):4586.
+\href{https://doi.org/10.3390/rs13224586}{DOI: 10.3390/rs13224586}.
+
+\bibitem[R5]{r5}
+Wu Q, Xu Y.
+A Nonlinear Data-Driven Towed Array Shape Estimation Method Using Passive Underwater Acoustic Data.
+\textit{Remote Sensing},2022,14(2):304.
+\href{https://doi.org/10.3390/rs14020304}{DOI: 10.3390/rs14020304}.
+
+\bibitem[R6]{r6}
+Fan H, Nie W, Yao S, et al.
+A high-order time-delay difference estimation method for signal enhancement in the distorted towed hydrophone array.
+\textit{Journal of the Acoustical Society of America},
+2024,156(3):1996--2008.
+\href{https://doi.org/10.1121/10.0029021}{DOI: 10.1121/10.0029021}.
+\href{https://pubmed.ncbi.nlm.nih.gov/39320120/}{作者摘要}.
+
+\bibitem[R7]{r7}
+Zhu C, Zhang J, Li Y, An L.
+Bayesian Fusion Based Robust Array Shape Estimation for Distorted Towed Hydrophone Array.
+\textit{Journal of Marine Science and Engineering},
+2026,14(16):1539.
+\href{https://doi.org/10.3390/jmse14161539}{DOI: 10.3390/jmse14161539}.
+\href{https://www.mdpi.com/2077-1312/14/16/1539/notes}{出版社版本记录}.
+
+\bibitem[R8]{r8}
+基于相位梯度误差估计技术的线谱特征增强方法及其系统.
+中国专利文献CN114167394A，公开日2022年3月11日.
+\href{https://patents.google.com/patent/CN114167394A/zh}{公开说明书}.
+
+\end{thebibliography}
+\end{document}

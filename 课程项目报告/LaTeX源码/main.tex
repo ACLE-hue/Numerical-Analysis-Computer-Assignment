@@ -1,0 +1,74 @@
+% !TeX program = latexmk
+% !TeX encoding = UTF-8
+% !TeX root = main.tex
+%
+% =====================================================================
+%  《数值分析》课程项目报告 —— 可套用模板
+%
+%  编译方式（任选其一）：
+%    1) 命令行：latexmk main.tex（按 latexmkrc 自动运行 XeLaTeX 和 BibTeX）
+%    2) 手动：  xelatex main → bibtex main → xelatex main → xelatex main
+%    3) VS Code：安装 LaTeX Workshop 后直接点击 “Build LaTeX project”
+%
+%  文件组织：
+%    main.tex            总控文件（一般只需修改下面的文档信息）
+%    nda-template.sty    格式样式（无需修改）
+%    sections/00-cover.tex        封面与基本信息表
+%    sections/01-background.tex   一、实际问题与专业背景
+%    sections/02-model.tex        二、数学模型的建立
+%    sections/03-method.tex       三、数值方法与计算结果
+%    sections/04-evaluation.tex   四、模型与算法的评价及改进
+%    sections/05-conclusion.tex   五、结论
+%    sections/99-appendix.tex     附录
+%    refs.bib            参考文献数据库
+%    results.tex         正式试验数值与数据表
+%    figures/            插图
+%    code/               程序源码
+% =====================================================================
+
+\documentclass[UTF8,a4paper,zihao=-4]{ctexart}
+
+% ---------------------------------------------------------------------
+% 文档信息：改这里即可（标题、页眉、作者、日期）
+% ---------------------------------------------------------------------
+\newcommand{\ReportTitle}{《数值分析》课程项目报告}
+\newcommand{\ReportSubtitle}{畸变拖曳阵时延校正与线谱增强}
+\newcommand{\ReportHeader}{《数值分析》课程项目报告}
+\newcommand{\ReportAuthor}{徐世憧、崔威、薛子巍}
+\newcommand{\ReportDate}{2026 年 12 月 09 日}
+% ---------------------------------------------------------------------
+
+\usepackage{nda-template}
+\usepackage{placeins}
+
+\newcommand{\jj}{\mathrm{j}}
+\newcommand{\us}{\,\mu\mathrm{s}}
+\input{results}
+
+\begin{document}
+
+% ===== 封面（页码用罗马数字，封面不显示页码） =====
+\pagenumbering{roman}
+\input{sections/00-cover}
+
+% ===== 正文 =====
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+\input{sections/01-background}
+\input{sections/02-model}
+\input{sections/03-method}
+\input{sections/04-evaluation}
+\input{sections/05-conclusion}
+
+% ===== 参考文献 =====
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\bibliographystyle{gbt7714-numeric}
+\bibliography{refs}
+
+% ===== 附录 =====
+\input{sections/99-appendix}
+
+\end{document}

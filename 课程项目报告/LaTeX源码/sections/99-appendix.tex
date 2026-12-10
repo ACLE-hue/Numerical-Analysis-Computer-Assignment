@@ -1,0 +1,50 @@
+% !TeX root = ../main.tex
+% =====================================================================
+%  附录（不参与正文编号）
+% =====================================================================
+\newpage
+\section*{附录A\quad 程序与数据说明}
+\markboth{附录A\quad 程序与数据说明}{}
+\addcontentsline{toc}{section}{\texorpdfstring{附录A\quad 程序与数据说明}{附录A 程序与数据说明}}
+
+\noindent\textbf{1、文件清单。}
+报告所用的正式结果位于 \code{results/20261209-143244-372834}，运行清单为 \code{manifest.json}，插图位于该目录的 \code{figures} 中。
+\begin{description}
+\item[场景与求解] \code{scene.py} 生成快拍，\code{observations.py} 计算相邻差分，\code{solvers.py} 计算时延。
+\item[校准与评价] \code{calibration.py} 按相干损失选参数，\code{evaluation.py} 把时延换成相位，补偿后计算输出指标。
+\item[试验组织] 各组试验由 \code{experiments.py} 运行。
+\item[制图] \code{figures.py} 读取结果并画出报告图。
+\end{description}
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{A.\arabic{table}}
+\begin{table}[H]
+\centering
+\caption{从原始文件查找报告结果。}
+\label{tab:files}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+文件 & 查验内容 \\
+\midrule
+\code{verification.json} & E1 手算、相位范围，E3 解差、条件数、扰动和网格核验 \\
+\code{calibration.json} & 校准种子、粗细网格、两种目标曲线、冻结参数 \\
+\code{trials.csv} & 逐场景、逐方法结果。用条件和试验编号配对，核对估计、评价种子 \\
+\code{summary.csv} & 条件内方法均值和样本数，基准可按方法筛选 \\
+\code{comparisons.csv} & 成对差值、区间与预定对照标记 \\
+\code{decisions.csv} & F-REG 相对名义补偿的逐条件选择 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{2、运行环境。}
+正式运行使用 Python \RunPython、NumPy \RunNumpy{} 和 Matplotlib \RunMatplotlib{}。
+
+\noindent\textbf{3、复现步骤。}
+在工作区的 \code{output/课题仿真} 目录中，用项目的 Python 环境依次执行下面三条命令。它们分别用于测试、运行仿真和重画图。运行仿真时指定一个尚未创建的输出目录。
+\begin{verbatim}
+python -m unittest discover -s tests -t .
+python -m towed_array --output results/replay
+python -m towed_array --plot-only results/replay
+\end{verbatim}
+
+核对输出 SINR 增益时，在 \code{trials.csv} 中按条件和试验编号配对，用 F-REG 的 SINR 减去名义补偿的 SINR。同一条件下的差值均值可与 \code{comparisons.csv} 核对。运行 \code{生成报告数据.py} 可按运行清单更新 \code{results.tex} 和插图，再用 XeLaTeX 和 BibTeX 编译 \code{main.tex}。
