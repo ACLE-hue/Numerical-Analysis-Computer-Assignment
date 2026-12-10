@@ -13,12 +13,12 @@
 %  文件组织：
 %    main.tex            总控文件（一般只需修改下面的文档信息）
 %    nda-template.sty    格式样式（无需修改）
-%    sections/00-cover.tex        封面与基本信息表
-%    sections/01-background.tex   一、实际问题与专业背景
-%    sections/02-model.tex        二、数学模型的建立
-%    sections/03-method.tex       三、数值方法与计算结果
-%    sections/04-evaluation.tex   四、模型与算法的评价及改进
-%    sections/05-conclusion.tex   五、结论
+%    sections/00-cover.tex        封面与第一节「基本信息」
+%    sections/01-background.tex   二、实际问题与专业背景
+%    sections/02-model.tex        三、数学模型的建立
+%    sections/03-method.tex       四、数值方法与计算结果
+%    sections/04-evaluation.tex   五、模型与算法的评价及改进
+%    sections/05-conclusion.tex   六、结论
 %    sections/99-appendix.tex     附录
 %    refs.bib            参考文献数据库
 %    results.tex         正式试验数值与数据表
@@ -47,11 +47,11 @@
 
 \begin{document}
 
-% ===== 封面（页码用罗马数字，封面不显示页码） =====
+% ===== 封面和第一节（封面不显示页码） =====
 \pagenumbering{roman}
 \input{sections/00-cover}
 
-% ===== 正文 =====
+% ===== 从第二节起使用阿拉伯数字页码 =====
 \clearpage
 \pagenumbering{arabic}
 \pagestyle{fancy}

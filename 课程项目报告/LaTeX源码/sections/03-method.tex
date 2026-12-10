@@ -1,6 +1,6 @@
 % !TeX root = ../main.tex
 % =====================================================================
-%  三、数值方法与计算结果
+%  四、数值方法与计算结果
 % =====================================================================
 \section{数值方法与计算结果}
 \label{sec:method}
@@ -42,7 +42,7 @@
 \centering
 \caption{不同候选网格和指标选出的 $\lambda$，以及粗细网格在基准测试中的损失差。}
 \label{tab:grid}
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
 方法 & 25 点损失目标 & 49 点损失目标 & 49 点 RMSE 目标 & 测试差（dB） \\
 \midrule
@@ -62,7 +62,7 @@
 \centering
 \caption{基准代表性系统的条件数与相对解差。}
 \label{tab:solver}
-\begin{tabular}{@{}lrrrrr@{}}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
 方法 & 秩 & $\kappa_2(C)$ & $\kappa_2(C^{\mathsf T}C)$ & QR--SVD & 正规方程--SVD \\
 \midrule
@@ -81,7 +81,7 @@ G_\lambda=T^{-1}Q_{\rm data}^{\mathsf T}W^{1/2},\qquad
 \centering
 \caption{给观测加入小误差后的结果。最后两列分别表示解的实际变化达到理论上限的多少。}
 \label{tab:perturb}
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
 方法 & $\|G_\lambda\|_2$ & $\|\delta\bm b\|_2$ & 随机方向 & 首右奇异方向 \\
 \midrule
@@ -95,11 +95,12 @@ G_\lambda=T^{-1}Q_{\rm data}^{\mathsf T}W^{1/2},\qquad
 \subsubsection{E2 基准增强与低信噪比}
 先看表 \ref{tab:base} 的基准结果。用 F-REG 校正后，主路径信号对得更齐，相干损失从 \BaseNominalLoss{} dB 降至 \BaseFREGLoss{} dB。用另一批快拍评价时，输出 SINR 比直阵补偿高 \MainSINR{} dB，95\% 区间为 \MainSINRCI{} dB。再看时延本身，F-REG 的平均误差为 \BaseFREG{} $\mu\mathrm{s}$，比 F-WLS 低 \MainRMSE{} $\mu\mathrm{s}$，区间为 \MainRMSECI{} $\mu\mathrm{s}$。两个区间都支持基准条件下的改善。
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{基准比较。$\beta=12^\circ$、0 dB、$K=50$，500 个配对场景。}
 \label{tab:base}
-\begin{tabular}{@{}lrrr@{}}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}lccc@{}}
 \toprule
 方法 & 时延 RMSE（$\mu$s） & 相干损失（dB） & 输出 SINR（dB） \\
 \midrule
@@ -108,40 +109,54 @@ G_\lambda=T^{-1}Q_{\rm data}^{\mathsf T}W^{1/2},\qquad
 \end{tabular}
 \end{table}
 
+\begin{samepage}
 读图 \ref{fig:e2} 时，输出 SINR 增益为零表示和直阵补偿一样。输入信噪比降到 $-10$ dB 时，F-REG 的平均增益为 \LowSNRGain{} dB，落在零线下方。此时约 \LowSNRPhaseRate{}\% 的相位观测与理论值相差超过半圈。受噪声扰动的读数会影响时延估计，由此计算的转角可能让信号错得更多，因此这个条件下保留直阵补偿。
-\begin{figure}[htbp]
+
+\nopagebreak
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/e2.pdf}
 \caption{E2 噪声影响。固定 $\beta=12^\circ$、$K=50$，各条件 500 个场景。正值表示比直阵补偿好，蓝色误差棒表示 F-REG 在同一批场景上比较得到的 95\% 区间。}
 \label{fig:e2}
 \end{figure}
-\FloatBarrier
+\end{samepage}
 
+\begin{samepage}
 \subsubsection{E4--E6 畸变、估计快拍和相干多途}
 先看阵列弯多少（图 \ref{fig:e4}）。对直阵，名义补偿已经对齐了主信号，从含噪观测中估出的非零时延反而会多转一次。该条件下 F-REG 的输出 SINR 平均变化为 \StraightGain{} dB。阵列弯到 $6^\circ$、$12^\circ$ 和 $20^\circ$ 时，名义补偿留下额外的相位差，估计残余时延可以减小这部分差异。这三个条件都支持校正。
-\begin{figure}[htbp]
+
+\nopagebreak
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/e4.pdf}
 \caption{E4 畸变幅度。固定 0 dB、50 个估计快拍，每条件 500 个场景，横轴为阵段切线角幅度。}
 \label{fig:e4}
 \end{figure}
+\end{samepage}
 
+\begin{samepage}
 接着改变用来估计时延的快拍数（图 \ref{fig:e5}）。在同一次试验中阵形固定，主路径的相邻相位差在各快拍中相同。平均更多快拍的乘积，有助于减小随机噪声对相位读数的影响。在 10、50 和 200 个估计快拍下都支持校正，快拍较多时，相干损失减少得也更多。评价始终另用 200 个快拍，因此这里改善的是估计所用的信息量。
-\begin{figure}[htbp]
+
+\nopagebreak
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/e5.pdf}
 \caption{E5 快拍数。固定 $\beta=12^\circ$、0 dB，评价固定 200 个独立快拍，各条件 500 个场景。}
 \label{fig:e5}
 \end{figure}
+\end{samepage}
 
+\begin{samepage}
 最后加入从另一方向传来的同源信号（图 \ref{fig:e6}）。它与主路径一起进入相邻相位的计算，也和主路径使用同一组补偿角。由于来向不同，两条路径在各阵元之间的到达时间差也不同，即使用真值把主路径完全对齐，第二路径叠加后的功率仍会影响输出 SINR。第二路径幅度为主路径一半时，F-REG 的平均输出 SINR 比直阵补偿高 \MultipathGain{} dB。这里的结果对应图中设定的来向和附加时延。
-\begin{figure}[htbp]
+
+\nopagebreak
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/e6.pdf}
 \caption{E6 相干多途。第二路径为 $120^\circ$、附加时延 3 ms，横轴为与主路径的幅度比，每条件 500 个场景。}
 \label{fig:e6}
 \end{figure}
-\FloatBarrier
+\end{samepage}
 
 \subsection{模型误差与数值误差分析}
 \begin{table}[H]
@@ -149,7 +164,7 @@ G_\lambda=T^{-1}Q_{\rm data}^{\mathsf T}W^{1/2},\qquad
 \small
 \caption{每个条件下 F-REG 比直阵补偿改善多少，以及成对比较的 95\% 区间。两项收益单位均为 dB。}
 \label{tab:decisions}
-\begin{tabular}{@{}lrrrrl@{}}
+\begin{tabular}{@{}lccccl@{}}
 \toprule
 条件 & 损失改善 & 95\% 区间 & SINR 增益 & 95\% 区间 & 选择 \\
 \midrule
